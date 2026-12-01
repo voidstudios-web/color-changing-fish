@@ -1,0 +1,26 @@
+{
+  "name": "Lenfoz OS",
+  "short_name": "Lenfoz OS",
+  "description": "A web operating system with real apps: browser, weather, calls, messages, photos, app store and app maker.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "categories": ["productivity", "utilities", "games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Browser", "url": "./?app=browser", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Weather", "url": "./?app=weather", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Phone", "url": "./?app=phone", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "App Store", "url": "./?app=store", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

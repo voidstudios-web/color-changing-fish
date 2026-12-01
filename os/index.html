@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Lenfoz OS</title>
+<meta name="description" content="Lenfoz OS is a web operating system with a browser, weather, calls, messages, photos, an app store and an app maker.">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lenfoz OS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="os.css">
+</head>
+<body>
+<div id="wallpaper"></div>
+
+<div id="boot"><div class="boot-logo"><div class="logo-mark">L</div><b style="font-size:20px">Lenfoz OS</b><div class="boot-bar"><i></i></div></div></div>
+
+<div id="login" hidden></div>
+
+<div id="shell" hidden>
+  <main id="desktop" aria-label="Desktop"></main>
+  <div id="windows"></div>
+  <nav id="taskbar" aria-label="Taskbar">
+    <button id="tb-start" class="tb-start" aria-label="Apps"><span class="logo-mark sm">L</span></button>
+    <div id="tb-apps"></div>
+    <div class="tb-tray">
+      <button id="tb-netbtn" aria-label="Network"><span id="tb-net" class="net-dot"></span></button>
+      <button id="tb-lang" aria-label="Language">EN</button>
+      <div id="tb-clock"></div>
+      <button id="tb-user" aria-label="Account" style="padding:2px"></button>
+    </div>
+  </nav>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="i18n.js"></script>
+<script src="core.js"></script>
+<script src="apps.js"></script>
+<script src="store-apps.js"></script>
+<script>boot();</script>
+</body>
+</html>
