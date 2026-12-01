@@ -185,7 +185,7 @@ registerApp('oofy', {
         if (g === 'blockverse' || g === 'fish') {
           const area = gameShell(body, g === 'fish' ? 'Fish Tank' : 'Blockverse 3D', hub);
           area.style.padding = 0;
-          area.innerHTML = `<iframe src="../${g === 'fish' ? 'index' : 'blockverse'}.html" style="width:100%;height:100%;border:0;display:block" allow="fullscreen; autoplay" title="${g}"></iframe>`;
+          area.innerHTML = `<iframe src="${g === 'fish' ? LZ.games.fish : LZ.games.blockverse}" style="width:100%;height:100%;border:0;display:block" allow="fullscreen; autoplay" title="${g}"></iframe>`;
         }
       };
     };
@@ -435,8 +435,8 @@ registerApp('piano', {
     const semi = [0, 2, 4, 5, 7, 9, 11];
     const freq = (wi, sharp) => 261.63 * Math.pow(2, (Math.floor(wi / 7) * 12 + semi[wi % 7] + (sharp ? 1 : 0)) / 12);
     body.innerHTML = `<div class="app-pad"><div class="row" style="margin-bottom:10px"><b class="grow">${t('app_piano')}</b><select class="input" style="width:auto" data-w><option value="triangle">Soft</option><option value="sine">Pure</option><option value="square">Retro</option><option value="sawtooth">Bright</option></select></div>
-      <div class="piano">${whites.map((n, i) => `<div class="w" data-f="${freq(i)}" data-k="${wKeys[i]}">${n}<br>${wKeys[i].toUpperCase()}</div>`).join('')}
-      ${blacks.map(([i, k]) => `<div class="b" data-f="${freq(i, true)}" data-k="${k}" style="left:calc(${(i + 1) / 14 * 100}% - 3.2%);width:6.4%">${k.toUpperCase()}</div>`).join('')}</div>
+      <div style="overflow-x:auto;padding-bottom:6px"><div class="piano">${whites.map((n, i) => `<div class="w" data-f="${freq(i)}" data-k="${wKeys[i]}">${n}<br>${wKeys[i].toUpperCase()}</div>`).join('')}
+      ${blacks.map(([i, k]) => `<div class="b" data-f="${freq(i, true)}" data-k="${k}" style="left:calc(${(i + 1) / 14 * 100}% - 3.2%);width:6.4%">${k.toUpperCase()}</div>`).join('')}</div></div>
       <p class="small muted">Play with the keyboard: white keys on A S D F…, black keys on W E T Y U…</p></div>`;
     const pn = $('.piano', body), wv = $('[data-w]', body);
     const play = el => {

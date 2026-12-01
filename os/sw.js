@@ -1,7 +1,7 @@
 /* Lenfoz OS service worker: caches the shell so the OS opens offline. */
-const VERSION = 'lenfoz-os-v1';
+const VERSION = 'lenfoz-os-v2';
 const SHELL = [
-  './', './index.html', './os.css', './i18n.js', './core.js', './apps.js', './store-apps.js',
+  './', './index.html', './config.js', './os.css', './i18n.js', './core.js', './apps.js', './store-apps.js',
   './manifest.webmanifest', './vendor/peerjs.min.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   '../blockverse.html', '../index.html'

@@ -50,6 +50,11 @@ async function savePhoto(dataUrl, name) {
   bus.emit('photos');
 }
 
+function artifactNoteHTML(what) {
+  if (!window.LZ || !LZ.artifact) return '';
+  return `<div class="card small" style="margin:10px;border-color:var(--warn)"><b>Full version only.</b> This preview runs inside Claude, which blocks ${esc(what)}. Open Lenfoz OS from your own website to use it.</div>`;
+}
+
 /* ---------- event bus ---------- */
 const bus = {
   h: {},
@@ -229,6 +234,7 @@ const WM = {
     win.setTitle(opts.title || appName(app));
     this.wins.push(win);
     if (isMobile() || opts.max) el.classList.add('max');
+    if (isMobile()) { try { history.pushState({ lzwin: win.id }, ''); win.pushed = true; } catch {} }
     this.bind(win);
     this.focus(win);
     try { app.render(win.body, win, opts.args); } catch (e) { console.error(e); win.body.innerHTML = `<div class="empty">Error: ${esc(e.message)}</div>`; }
@@ -275,7 +281,8 @@ const WM = {
     this.active = win;
     $$('.tb-app').forEach(b => b.classList.toggle('active', b.dataset.win === win.id && !win.el.classList.contains('min')));
   },
-  close(win) {
+  close(win, fromBack) {
+    if (win.pushed && !fromBack) { MobileBack.skip++; try { history.back(); } catch { MobileBack.skip--; } }
     win.cleanups.forEach(f => { try { f(); } catch (e) { console.error(e); } });
     win.el.classList.add('closing');
     setTimeout(() => win.el.remove(), 140);
@@ -284,6 +291,8 @@ const WM = {
     if (top) this.focus(top);
     renderTaskbar();
   },
+  topVisible() { return this.wins.filter(w => !w.el.classList.contains('min')).sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]; },
+  home() { this.wins.forEach(w => w.el.classList.add('min')); this.active = null; closeLauncher(); renderTaskbar(); },
   minimize(win) { win.el.classList.add('min'); this.active = null; renderTaskbar(); },
   restore(win) { win.el.classList.remove('min'); this.focus(win); renderTaskbar(); },
   toggleMax(win) { if (isMobile()) return; win.el.classList.toggle('max'); bus.emit('resize:' + win.id); },
@@ -291,6 +300,14 @@ const WM = {
   retitle() { this.wins.forEach(w => { if (!w.app.custom) w.setTitle(appName(w.app)); }); }
 };
 const openApp = (id, opts) => WM.open(id, opts);
+const MobileBack = { skip: 0 };
+window.addEventListener('popstate', () => {
+  if (MobileBack.skip > 0) { MobileBack.skip--; return; }
+  if ($('#launcher')) return closeLauncher();
+  const ov = $('.ph-view'); if (ov) return ov.remove();
+  const top = WM.topVisible();
+  if (top) WM.close(top, true);
+});
 
 /* ---------- shell ---------- */
 function renderDesktop() {
@@ -390,7 +407,7 @@ const Net = {
   },
   async start() {
     if (this.peer && !this.peer.destroyed) return;
-    if (!US.get('netOn', true)) return;
+    if (!US.get('netOn', true) || LZ.artifact) return;
     if (this.starting) return this.starting;
     this.setStatus('connecting');
     this.starting = (async () => {
@@ -524,7 +541,7 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 window.addEventListener('appinstalled', () => { installEvt = null; bus.emit('installable'); toast('Lenfoz OS', t('install_done')); });
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 async function promptInstall() { if (!installEvt) return false; installEvt.prompt(); await installEvt.userChoice; installEvt = null; bus.emit('installable'); return true; }
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !LZ.artifact) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
@@ -546,6 +563,16 @@ function boot() {
     }
   });
   $('#tb-start').onclick = openLauncher;
+  $('#tb-home').onclick = () => WM.home();
+  let lp = null, lpFired = false;
+  $('#desktop').addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    lpFired = false;
+    const x = e.clientX, y = e.clientY, tgt = e.target;
+    lp = setTimeout(() => { lpFired = true; tgt.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y })); }, 550);
+  });
+  ['pointerup', 'pointercancel', 'pointermove'].forEach(ev => $('#desktop').addEventListener(ev, e => { if (ev !== 'pointermove' || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(lp); }));
+  $('#desktop').addEventListener('click', e => { if (lpFired) { e.stopImmediatePropagation(); lpFired = false; } }, true);
   $('#tb-apps').onclick = e => {
     const b = e.target.closest('[data-win]'); if (!b) return;
     const w = WM.wins.find(x => x.id === b.dataset.win); if (!w) return;

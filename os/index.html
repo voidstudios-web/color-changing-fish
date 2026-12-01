@@ -27,6 +27,7 @@
   <div id="windows"></div>
   <nav id="taskbar" aria-label="Taskbar">
     <button id="tb-start" class="tb-start" aria-label="Apps"><span class="logo-mark sm">L</span></button>
+    <button id="tb-home" class="tb-start mobile-only" aria-label="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
     <div id="tb-apps"></div>
     <div class="tb-tray">
       <button id="tb-netbtn" aria-label="Network"><span id="tb-net" class="net-dot"></span></button>
@@ -39,10 +40,11 @@
 
 <div id="toasts" aria-live="polite"></div>
 
+<script src="config.js" charset="utf-8"></script>
 <script src="i18n.js"></script>
-<script src="core.js"></script>
-<script src="apps.js"></script>
-<script src="store-apps.js"></script>
+<script src="core.js" charset="utf-8"></script>
+<script src="apps.js" charset="utf-8"></script>
+<script src="store-apps.js" charset="utf-8"></script>
 <script>boot();</script>
 </body>
 </html>

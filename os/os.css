@@ -359,3 +359,66 @@ h2.sec:first-child{margin-top:0}
   #launcher{left:8px;right:8px;width:auto}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Mobile friendly layer ---------- */
+:root{--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--tb-total:calc(var(--taskbar) + var(--safe-b))}
+button,a,input,select,label,textarea{touch-action:manipulation}
+.dicon{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#taskbar{height:var(--tb-total);padding:0 max(10px,var(--safe-r)) var(--safe-b) max(10px,var(--safe-l))}
+#desktop{bottom:var(--tb-total);padding-top:max(16px,var(--safe-t));padding-left:max(16px,var(--safe-l));padding-right:max(16px,var(--safe-r))}
+#windows{bottom:var(--tb-total)}
+#launcher{bottom:calc(var(--tb-total) + 10px);max-height:min(620px,calc(100% - var(--tb-total) - 20px - var(--safe-t)))}
+#toasts{bottom:calc(var(--tb-total) + 12px)}
+#login{display:flex;overflow:auto;padding:max(16px,var(--safe-t)) 16px max(16px,var(--safe-b))}
+.login-card{margin:auto}
+.call-screen{padding:calc(40px + var(--safe-t)) 16px calc(48px + var(--safe-b))}
+.ph-view{padding:var(--safe-t) 0 var(--safe-b)}
+.mobile-only{display:none!important}
+.piano{min-width:620px}
+
+@media (max-width:700px){
+  .mobile-only{display:inline-flex!important}
+  #tb-home{display:grid!important;color:var(--ink)}
+  .tb-start{min-width:44px;min-height:44px}
+  .tb-app{min-width:44px;min-height:44px;justify-content:center}
+  .tb-tray{gap:2px}
+  #tb-lang{display:none}
+  .win-bar{height:calc(48px + var(--safe-t));padding-top:var(--safe-t);padding-left:max(12px,var(--safe-l))}
+  .win-btns .mx{display:none}
+  .win-btns button{width:44px;height:40px}
+  .win-btns svg{width:16px;height:16px}
+  .input,select.input,textarea.input{font-size:16px}
+  .btn{min-height:40px}
+  .btn.sm{min-height:36px;padding:7px 12px}
+  .list-item{min-height:48px}
+  #launcher{left:0;right:0;width:auto;bottom:var(--tb-total);border-radius:20px 20px 0 0;max-height:calc(100% - var(--tb-total) - var(--safe-t) - 24px);border-bottom:0}
+  .ln-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #toasts{bottom:calc(var(--tb-total) + 8px);right:8px;left:8px;width:auto}
+  .ctx button{padding:12px}
+  .app-pad{padding:14px max(14px,var(--safe-l))}
+  .store-list,.game-hub{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+  .store-list{grid-template-columns:1fr}
+  .dial{grid-template-columns:repeat(3,clamp(60px,19vw,76px));gap:12px}
+  .dial button{width:clamp(60px,19vw,76px);height:clamp(60px,19vw,76px)}
+  .mk{grid-template-columns:1fr;grid-template-rows:1fr}
+  .mk-left{border-bottom:0}
+  .mk:not(.show-prev) .mk-right{display:none}
+  .mk.show-prev .mk-left{display:none}
+  .mk-tools{gap:6px}
+  .mk-code{font-size:14px}
+  .composer{padding-bottom:max(10px,var(--safe-b))}
+  .bub{max-width:85%}
+  .wx{padding:16px}
+  .wx-now .temp{font-size:64px}
+  .calc-keys button{font-size:24px}
+  .paint-tools{gap:6px}
+  .swatch{width:30px;height:30px}
+  .game-top{flex-wrap:wrap}
+  .set-row{flex-wrap:wrap}
+  .set-row .input{width:100%!important}
+}
+@media (max-width:700px) and (max-height:560px){
+  :root{--taskbar:52px}
+  .dial button{width:56px;height:56px;font-size:22px}
+  .dial{grid-template-columns:repeat(3,56px)}
+}

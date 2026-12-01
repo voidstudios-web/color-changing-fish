@@ -18,14 +18,15 @@ registerApp('browser', {
       <div class="br-view"><iframe referrerpolicy="no-referrer" allow="autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture"
         sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-presentation allow-pointer-lock"></iframe>
         <div class="br-home"></div></div></div>`;
+    if (LZ.artifact) $('.br-bar', body).insertAdjacentHTML('afterend', artifactNoteHTML('outside web pages'));
     const frame = $('iframe', body), home = $('.br-home', body), url = $('.br-url', body), note = $('.br-note', body);
     let hist = [], idx = -1;
     const tiles = [
       ['Google', 'G', '#4285f4', 'https://www.google.com/webhp?igu=1'],
       ['Wikipedia', 'W', '#555', 'https://en.m.wikipedia.org/wiki/Main_Page'],
       ['Maps', '🗺', '#2fbf71', 'https://www.openstreetmap.org/export/embed.html?bbox=-10,35,30,60&layer=mapnik'],
-      ['Blockverse', '🧱', '#ff8a3d', new URL('../blockverse.html', location.href).href],
-      ['Fish Tank', '🐟', '#16b8c9', new URL('../index.html', location.href).href],
+      ['Blockverse', '🧱', '#ff8a3d', new URL(LZ.games.blockverse, location.href).href],
+      ['Fish Tank', '🐟', '#16b8c9', new URL(LZ.games.fish, location.href).href],
       ['Example', 'E', '#9b5cff', 'https://example.com']
     ];
     home.innerHTML = `<div class="br-home-in"><div class="logo-mark">L</div>
@@ -76,7 +77,7 @@ registerApp('discord', {
         $('[data-a=chg]', body).onclick = () => { US.set('discord', null); draw(); };
         return;
       }
-      body.innerHTML = `<div class="app-pad" style="max-width:520px;margin:0 auto;display:grid;gap:14px">
+      body.innerHTML = `<div class="app-pad" style="max-width:520px;margin:0 auto;display:grid;gap:14px">${artifactNoteHTML('Discord')}
         <div class="row"><span class="aicon lg" style="background:linear-gradient(135deg,#7289ff,#4f5fd6)">💬</span><h2 style="margin:0">${t('discord_setup')}</h2></div>
         <p class="muted" style="margin:0">${t('discord_help')}</p>
         <form class="card" style="display:grid;gap:10px">
@@ -103,6 +104,7 @@ registerApp('weather', {
   render(body) {
     body.innerHTML = `<div class="wx"><div class="empty" style="color:#fff">${t('wx_locating')}…</div></div>`;
     const root = $('.wx', body);
+    if (LZ.artifact) { root.innerHTML = artifactNoteHTML('live weather'); return; }
     const unit = () => US.get('wxUnit', 'C');
     const load = async (lat, lon, place) => {
       root.innerHTML = `<div class="empty" style="color:#fff">${t('wx_locating')}…</div>`;
@@ -382,10 +384,11 @@ registerApp('maker', {
           <label class="btn sm">${t('import')}<input type="file" accept=".html,.htm" hidden></label>
           <button class="btn sm" data-a="export">${t('export')}</button>
           <button class="btn primary sm" data-a="save">${t('save_install')}</button>
+          <button class="btn sm mobile-only" data-a="prev">Preview ›</button>
         </div>
         <textarea class="mk-code" spellcheck="false" autocapitalize="off" aria-label="HTML code"></textarea>
       </div>
-      <div class="mk-right"><div class="mk-tools"><b class="grow small">Preview</b><button class="btn sm" data-a="run">▶ ${t('run')}</button></div>
+      <div class="mk-right"><div class="mk-tools"><button class="btn sm mobile-only" data-a="code">‹ Code</button><b class="grow small">Preview</b><button class="btn sm" data-a="run">▶ ${t('run')}</button></div>
         <iframe sandbox="allow-scripts allow-forms allow-modals" title="Preview"></iframe></div></div>`;
     const code = $('.mk-code', body), fr = $('iframe', body), nm = $('[name=name]', body), ic = $('[name=icon]', body), col = $('[name=color]', body);
     const run = () => { fr.srcdoc = code.value; };
@@ -411,6 +414,8 @@ registerApp('maker', {
     body.querySelector('.mk').addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (a === 'run') run();
+      if (a === 'prev') { run(); body.querySelector('.mk').classList.add('show-prev'); }
+      if (a === 'code') body.querySelector('.mk').classList.remove('show-prev');
       if (a === 'new') load({ icon: '⭐', color: '#4f8cff', html: MAKER_TEMPLATES.blank });
       if (a === 'export') {
         const blob = new Blob([code.value], { type: 'text/html' });
@@ -469,6 +474,7 @@ registerApp('messages', {
   render(body, win, args) {
     body.classList.add('noscroll');
     let sel = args || null;
+    if (LZ.artifact) { body.classList.remove('noscroll'); body.innerHTML = artifactNoteHTML('sending messages'); return; }
     body.innerHTML = `<div class="split"><aside class="side"><div class="row" style="padding:10px"><b class="grow">${t('app_messages')}</b><button class="btn sm primary" data-a="new">＋</button></div>
       <div class="small muted" style="padding:0 12px 8px">${t('your_number')}: <b class="mynum"></b> <span class="net-dot"></span></div><div class="convs" style="padding:0 6px 10px"></div></aside>
       <section class="main"></section></div>`;
@@ -630,7 +636,7 @@ registerApp('phone', {
     const draw = () => {
       body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%"><div class="tabs">${['keypad', 'contacts', 'recents'].map(k => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t(k)}</button>`).join('')}</div>
         <div class="small muted" style="padding:8px 14px;text-align:center">${t('your_number')}: <b style="color:var(--ink)">${fmtNum(Net.myNumber())}</b> <span class="net-dot ${Net.status === 'online' ? 'on' : Net.status === 'error' ? 'err' : ''}"></span> ${t(Net.status === 'online' ? 'online' : Net.status === 'connecting' ? 'connecting' : 'offline')}</div>
-        <div class="pv" style="flex:1;overflow:auto;padding:10px 14px"></div></div>`;
+        ${artifactNoteHTML('calls')}<div class="pv" style="flex:1;overflow:auto;padding:10px 14px"></div></div>`;
       const pv = $('.pv', body);
       if (tab === 'keypad') {
         const keys = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', '+'], ['#', '']];
@@ -740,7 +746,7 @@ registerApp('camera', {
     const start = async () => {
       stream && stream.getTracks().forEach(x => x.stop());
       try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false }); v.srcObject = stream; v.style.transform = facing === 'user' ? 'scaleX(-1)' : ''; }
-      catch { body.innerHTML = `<div class="empty" style="color:#fff">📷<div>Allow camera access to take photos.</div></div>`; }
+      catch { body.innerHTML = LZ.artifact ? artifactNoteHTML('the camera') : `<div class="empty" style="color:#fff">📷<div>Allow camera access to take photos.</div></div>`; }
     };
     body.onclick = async e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
