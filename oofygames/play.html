@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play Oofy Run | Oofy Games</title>
+<meta name="description" content="Play Oofy Run free in your browser. Jump, double jump and collect coins.">
+<meta name="theme-color" content="#14213d">
+<link rel="canonical" href="https://oofygames.com/play.html?game=run">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+html,body{height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+.bar{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:var(--ink);color:#fff}
+.bar .brand{font-size:20px}
+.bar .brand-mark{width:30px;height:30px}
+.bar h1{font:20px/1 var(--display);margin:0 0 0 6px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat{font:15px/1.1 var(--display);text-align:right;white-space:nowrap}
+.stat b{display:block;font-size:22px;color:var(--coin)}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.stage{position:fixed;left:0;right:0;bottom:0;top:calc(62px + env(safe-area-inset-top,0px))}
+.stage canvas{width:100%;height:100%;touch-action:none;cursor:pointer}
+.over{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(20,33,61,.55);z-index:2}
+.card{background:#fff;color:var(--ink);border-radius:24px;padding:24px;width:min(100%,380px);text-align:center;display:grid;gap:12px;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.card h2{font-size:56px;color:var(--red)}
+.card .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card .nums div{background:var(--paper);border-radius:14px;padding:10px;font-weight:800}
+.card .nums b{display:block;font:34px/1 var(--display)}
+.card .new{color:var(--grass);font:20px/1 var(--display)}
+.others{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,33,61,.8);color:#fff;font-weight:800;padding:8px 14px;border-radius:12px;font-size:15px;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
+@media (max-width:520px){.bar .brand span:not(.brand-mark){display:none}.bar .brand{font-size:0}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./" aria-label="Back to Oofy Games"><span class="brand-mark"><i></i></span><span>Oofy Games</span></a>
+  <h1 id="title">Oofy Run</h1>
+  <div class="stat">Score<b id="score">0</b></div>
+  <div class="stat">Best<b id="best">0</b></div>
+  <button class="icon-btn" id="mute" aria-label="Sound on">🔊</button>
+  <button class="icon-btn" id="restart" aria-label="Restart">↻</button>
+</header>
+<main class="stage">
+  <canvas id="game" aria-label="Game area"></canvas>
+  <div class="hint" id="hint"></div>
+  <div class="over" id="over" hidden>
+    <div class="card" role="dialog" aria-labelledby="ovT">
+      <h2 id="ovT">OOF!</h2>
+      <div class="new" id="newBest" hidden>New best score</div>
+      <div class="nums"><div>Score<b id="ovScore">0</b></div><div>Best<b id="ovBest">0</b></div></div>
+      <button class="btn" id="again">Play again</button>
+      <div class="others" id="others"></div>
+    </div>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script>
+{
+  const INFO = {
+    run: { name: 'Oofy Run', hint: 'Tap or press Space to jump. Jump again in the air to double jump.' },
+    tower: { name: 'Oofy Tower', hint: 'Climb before the lava catches you. Arrows or tap the sides to move, Space or tap the middle to jump.' },
+    dodge: { name: 'Oofy Dodge', hint: 'Arrows or hold the left or right side to move.' }
+  };
+  let id = new URLSearchParams(location.search).get('game');
+  if (!INFO[id]) id = 'run';
+  const S = OofyGame.store, info = INFO[id];
+  document.title = 'Play ' + info.name + ' | Oofy Games';
+  document.querySelector('link[rel=canonical]').href = 'https://oofygames.com/play.html?game=' + id;
+  document.getElementById('title').textContent = info.name;
+  const $ = s => document.getElementById(s);
+  const hint = $('hint'); hint.textContent = info.hint;
+  setTimeout(() => hint.style.opacity = 0, 5000);
+  $('best').textContent = S.get('best_' + id, 0);
+  $('others').innerHTML = Object.keys(INFO).filter(k => k !== id).map(k => `<a class="btn alt sm" href="play.html?game=${k}">${INFO[k].name}</a>`).join('') + '<a class="btn alt sm" href="./">All games</a>';
+  const over = $('over');
+  const game = OofyGame.mount($('game'), {
+    game: id,
+    onScore: s => { $('score').textContent = s; },
+    onOver: (score, best, isNew) => {
+      $('ovScore').textContent = score; $('ovBest').textContent = best; $('best').textContent = best;
+      $('newBest').hidden = !isNew;
+      setTimeout(() => { over.hidden = false; $('again').focus(); }, 500);
+    }
+  });
+  const again = () => { over.hidden = true; game.restart(); $('game').focus(); };
+  $('again').onclick = again;
+  $('restart').onclick = e => { e.currentTarget.blur(); again(); };
+  over.addEventListener('pointerdown', e => e.stopPropagation());
+  const setMute = () => { const m = S.get('muted', false); $('mute').textContent = m ? '🔇' : '🔊'; $('mute').setAttribute('aria-label', m ? 'Sound off' : 'Sound on'); };
+  $('mute').onclick = e => { S.set('muted', !S.get('muted', false)); setMute(); e.currentTarget.blur(); };
+  setMute();
+  document.addEventListener('keydown', e => { if (!over.hidden && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); again(); } }, true);
+  document.addEventListener('visibilitychange', () => game.pause(document.hidden));
+}
+</script>
+</body>
+</html>
